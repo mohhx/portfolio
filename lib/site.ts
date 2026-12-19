@@ -12,7 +12,7 @@ export const SITE = {
   title: 'Moh — Developer × Designer',
   description:
     'Developer and designer in Kaduna, Nigeria. One digital experience: selected works, the journey, and a short email away.',
-  url: 'https://moh.example', // ← the real domain at launch
+  url: 'https://moh-dev.vercel.app', // set the real domain here
   locale: 'en_NG',
   ogImage: '/opengraph-image', // app/opengraph-image.tsx renders it
 } as const;
