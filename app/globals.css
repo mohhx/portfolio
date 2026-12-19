@@ -1,0 +1,78 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html,
+body {
+  padding: 0;
+  margin: 0;
+  background: #0a0a09;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+/* Phones and tablets page through the homepage like rooms: each section
+   is one small-viewport tall and settles at the top when the scroll stops
+   near it. Proximity, not mandatory — a flick still travels. Desktop
+   scrolls freely. */
+@media (max-width: 1023px) {
+  html {
+    scroll-snap-type: y proximity;
+  }
+  [data-section] {
+    scroll-snap-align: start;
+  }
+}
+
+/* The preloader is hidden before first paint on return visits in a
+   session (the layout's head script adds the class). */
+.preloaded .preloader {
+  display: none;
+}
+
+/* Keyboard focus, in the world's language: a hairline in the accent, set
+   off from the element, only when the focus came from the keyboard. Mouse
+   and touch never see it. */
+:focus-visible {
+  outline: 1px solid rgba(203, 181, 154, 0.75);
+  outline-offset: 4px;
+  border-radius: 2px;
+}
+:focus:not(:focus-visible) {
+  outline: none;
+}
+
+/* Reduced motion: the components check the preference themselves for their
+   GSAP work; this is the floor for everything CSS-driven — transitions and
+   keyframes collapse to a frame, smooth scrolling becomes a jump. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Fixed film-grain texture, laid over the whole viewport. Kept as a single
+   shared element (rather than per-section) so it never tiles or seams. */
+.grain-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  pointer-events: none;
+  opacity: 0.035;
+  mix-blend-mode: overlay;
+}
+
+/* The headline's ink underline: hidden before the first paint, drawn open by
+   AboutMotion. Reduced motion never hides it. */
+@media (prefers-reduced-motion: no-preference) {
+  [data-about] [data-ink] {
+    clip-path: inset(0% 100% 0% 0%);
+  }
+}

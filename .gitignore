@@ -1,0 +1,11 @@
+
+.bak-r3
+*.bak
+*.zip
+
+node_modules
+.next
+.env*
+tsconfig.tsbuildinfo
+Claude outputs/
+case-study-template.patch
