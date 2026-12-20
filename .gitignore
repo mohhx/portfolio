@@ -9,3 +9,6 @@ node_modules
 tsconfig.tsbuildinfo
 Claude outputs/
 case-study-template.patch
+backup-*/
+r5-bundle/
+r5-bundle.zip

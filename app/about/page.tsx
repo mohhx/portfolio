@@ -8,6 +8,7 @@ import JourneyChart from '@/components/about/JourneyChart';
 import PortraitInk from '@/components/about/PortraitInk';
 import AboutMotion from '@/components/about/AboutMotion';
 import AboutReveals from '@/components/about/AboutReveals';
+import RoomLabel from '@/components/RoomLabel';
 
 /**
  * /about — My Journey. The one cream page: you step out of the sky into
@@ -118,9 +119,7 @@ export default function AboutPage() {
       />
       <div className="relative mx-auto w-full max-w-6xl">
         {/* the deeper pages have no indicator; the label stands in its place */}
-        <div className={`fixed left-0 top-6 z-30 sm:top-10 ${GRID_PADDING}`}>
-          <Label number="03">MY JOURNEY</Label>
-        </div>
+        <RoomLabel number="03" title="My Journey" tone="dark" />
 
         {/* ── 1 · the opening ──────────────────────────────────────── */}
         <div className="grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] lg:items-start lg:gap-16">

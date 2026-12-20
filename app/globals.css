@@ -32,6 +32,28 @@ body {
   display: none;
 }
 
+/* While a page transition runs (PageTransition sets data-transition on
+   <html> from the click until the new page settles), the corner chrome
+   steps aside: the MENU button fades out, and its plate, if it was open,
+   fades with it, so nothing sits over the travelling label. The button's
+   transition list gains opacity so the fade is smooth both ways. */
+button[aria-controls='site-menu'] {
+  transition-property: color, background-color, border-color, opacity;
+}
+html[data-transition] button[aria-controls='site-menu'] {
+  opacity: 0;
+  pointer-events: none;
+}
+@keyframes menu-plate-out {
+  to {
+    opacity: 0;
+  }
+}
+html[data-transition] #site-menu {
+  animation: menu-plate-out 0.2s ease forwards;
+  pointer-events: none;
+}
+
 /* Keyboard focus, in the world's language: a hairline in the accent, set
    off from the element, only when the focus came from the keyboard. Mouse
    and touch never see it. */
