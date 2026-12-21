@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, type RefObject } from 'react';
+import { preloadPending, PRELOAD_MAX_MS } from '@/components/Preloader';
 
 interface Particle {
   x: number;
@@ -912,12 +913,12 @@ export default function ParticleField({
       stepMeteors();
 
       // hero-locked layer: everything on the arc scrolls away with the hero
-      stepSatellite(cursorOnCanvas && heroVisible);
+      if (!holdSat) stepSatellite(cursorOnCanvas && heroVisible);
       if (heroVisible) {
         ctx.save();
         ctx.translate(arcRect.left, arcRect.top);
         drawTrail(frame, trailParallax, trailFocus, sat.s);
-        drawSatellite(sat.s, trailFocus);
+        if (!holdSat) drawSatellite(sat.s, trailFocus);
         ctx.restore();
       }
 
@@ -941,6 +942,36 @@ export default function ParticleField({
       mouse.x = -9999;
       mouse.y = -9999;
     };
+
+    // The satellite waits out the preloader: it rests, unseen, until the screen
+    // starts to dissolve, then takes over exactly where the preloader's orb
+    // stands (the event's detail is that orb's viewport position) and drifts
+    // back along the arc from there.
+    let holdSat = preloadPending();
+    const releaseSat = (e?: Event) => {
+      if (!holdSat) return;
+      holdSat = false;
+      const at = (e as CustomEvent<{ x: number; y: number } | undefined> | undefined)?.detail;
+      if (at && arcSamples.length) {
+        readAnchor();
+        const lx = at.x - arcRect.left;
+        const ly = at.y - arcRect.top;
+        let best = arcSamples[0];
+        let bestD = Infinity;
+        for (const p of arcSamples) {
+          const d = (p.x - lx) ** 2 + (p.y - ly) ** 2;
+          if (d < bestD) {
+            bestD = d;
+            best = p;
+          }
+        }
+        sat.s = best.s;
+        sat.dir = best.s > 0 ? -1 : 1;
+      }
+      sat.vel = 0;
+    };
+    window.addEventListener('preload:done', releaseSat);
+    const holdFallback = holdSat ? window.setTimeout(releaseSat, PRELOAD_MAX_MS + 2000) : 0;
 
     resize();
     createParticles();
@@ -974,6 +1005,8 @@ export default function ParticleField({
 
     return () => {
       window.removeEventListener('resize', handleResize);
+      window.removeEventListener('preload:done', releaseSat);
+      window.clearTimeout(holdFallback);
       window.removeEventListener('scroll', handleStaticScroll);
       window.removeEventListener('section:change', handleSectionChange);
       window.removeEventListener('mousemove', handleMouseMove);

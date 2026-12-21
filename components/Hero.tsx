@@ -31,7 +31,7 @@ export default function Hero() {
 
     // the reveal; on a first visit it waits for the preloader to dissolve
     let ctx: ReturnType<typeof gsap.context> | null = null;
-    const play = () => {
+    const play = (morphed = false) => {
     if (ctx) return;
     ctx = gsap.context(() => {
       const tl = gsap.timeline({ defaults: { ease: 'power3.out' } });
@@ -44,15 +44,20 @@ export default function Hero() {
       }
 
       // one-time load glitch on "Moh" — ~130ms of jitter, then it locks
-      tl.set(headlineRef.current, { opacity: 0, y: 40, filter: 'blur(10px)' })
+      // morphed: the preloader's serif Moh has already landed in this exact
+      // box, so the headline simply is there — no glitch-in over it
+      tl.set(
+        headlineRef.current,
+        morphed ? { opacity: 1, y: 0, x: 0, filter: 'blur(0px)' } : { opacity: 0, y: 40, filter: 'blur(10px)' }
+      )
         .to(headlineRef.current, { opacity: 1, duration: 0.05 }, 0.15)
         .to(
           headlineRef.current,
-          { x: -3, duration: 0.02, ease: 'none' },
+          { x: morphed ? 0 : -3, duration: 0.02, ease: 'none' },
           0.16
         )
-        .to(headlineRef.current, { x: 2, duration: 0.02, ease: 'none' }, 0.18)
-        .to(headlineRef.current, { x: -1, duration: 0.02, ease: 'none' }, 0.2)
+        .to(headlineRef.current, { x: morphed ? 0 : 2, duration: 0.02, ease: 'none' }, 0.18)
+        .to(headlineRef.current, { x: morphed ? 0 : -1, duration: 0.02, ease: 'none' }, 0.2)
         .to(headlineRef.current, { x: 0, duration: 0.02, ease: 'none' }, 0.22)
         .to(
           headlineRef.current,
@@ -104,9 +109,9 @@ export default function Hero() {
     }, rootRef);
     };
     let preloadFallback: number | null = null;
-    const onPreloaded = () => {
+    const onPreloaded = (e?: Event) => {
       if (preloadFallback) window.clearTimeout(preloadFallback);
-      play();
+      play(Boolean((e as CustomEvent<{ morphed?: boolean }> | undefined)?.detail?.morphed));
     };
     if (preloadPending()) {
       // keep the headline hidden until the screen dissolves

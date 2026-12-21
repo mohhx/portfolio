@@ -7,7 +7,11 @@ import { pageMeta } from '@/lib/site';
 import JourneyChart from '@/components/about/JourneyChart';
 import PortraitInk from '@/components/about/PortraitInk';
 import AboutMotion from '@/components/about/AboutMotion';
+import AboutSkin from '@/components/about/AboutSkin';
+import AboutSky from '@/components/about/AboutSky';
+import ThemeSun from '@/components/about/ThemeSun';
 import AboutReveals from '@/components/about/AboutReveals';
+import RoomLabel from '@/components/RoomLabel';
 
 /**
  * /about — My Journey. The one cream page: you step out of the sky into
@@ -88,13 +92,13 @@ function Words({ text, ink = false }: { text: string; ink?: boolean }) {
 }
 
 function Tick({ className, origin }: { className: string; origin: string }) {
-  return <span data-tick={origin} aria-hidden="true" className={`absolute h-[9px] w-[9px] border-cream/80 ${className}`} />;
+  return <span data-tick={origin} aria-hidden="true" className={`absolute h-[9px] w-[9px] border-paper/80 ${className}`} />;
 }
 
 export default function AboutPage() {
   const year = new Date().getFullYear();
   return (
-    <main data-theme="light" data-about="" className={`min-h-screen bg-cream pb-10 pt-32 text-ink sm:pt-36 ${GRID_PADDING}`}>
+    <main data-theme="light" data-about="" className={`isolate min-h-screen bg-cream pb-10 pt-32 text-ink sm:pt-36 ${GRID_PADDING}`}>
       {/* a little ink dust, so the page is still a sky */}
       <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-[1400px] overflow-hidden">
         {[
@@ -118,9 +122,7 @@ export default function AboutPage() {
       />
       <div className="relative mx-auto w-full max-w-6xl">
         {/* the deeper pages have no indicator; the label stands in its place */}
-        <div className={`fixed left-0 top-6 z-30 sm:top-10 ${GRID_PADDING}`}>
-          <Label number="03">MY JOURNEY</Label>
-        </div>
+        <RoomLabel number="03" title="My Journey" tone="dark" />
 
         {/* ── 1 · the opening ──────────────────────────────────────── */}
         <div className="grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] lg:items-start lg:gap-16">
@@ -149,11 +151,13 @@ export default function AboutPage() {
             />
             {/* the ink study, opened under a liquid cursor (desktop, motion allowed) */}
             <PortraitInk />
+            {/* the sun: swaps the page between day and the night sky */}
+            <ThemeSun />
             <Tick origin="0% 0%" className="left-1.5 top-1.5 border-l border-t" />
             <Tick origin="100% 0%" className="right-1.5 top-1.5 border-r border-t" />
             <Tick origin="0% 100%" className="bottom-1.5 left-1.5 border-b border-l" />
             <Tick origin="100% 100%" className="bottom-1.5 right-1.5 border-b border-r" />
-            <figcaption className="absolute inset-x-4 bottom-3.5 flex justify-between font-mono text-[9px] tracking-[0.24em] text-cream/80 [text-shadow:0_1px_4px_rgba(0,0,0,0.9)]">
+            <figcaption className="absolute inset-x-4 bottom-3.5 flex justify-between font-mono text-[9px] tracking-[0.24em] text-paper/80 [text-shadow:0_1px_4px_rgba(0,0,0,0.9)]">
               <span>{ABOUT.portrait.caption}</span>
               <span>{ABOUT.portrait.figure}</span>
             </figcaption>
@@ -229,6 +233,8 @@ export default function AboutPage() {
           </Link>
         </div>
       </div>
+      <AboutSkin />
+      <AboutSky />
       <AboutMotion />
       <AboutReveals />
     </main>

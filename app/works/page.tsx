@@ -1,5 +1,6 @@
 import { pageMeta } from '@/lib/site';
 import WorksIndex from '@/components/works/WorksIndex';
+import RoomLabel from '@/components/RoomLabel';
 
 export const metadata = pageMeta({
   title: 'Selected Works',
@@ -22,11 +23,7 @@ export default function WorksPage() {
         aria-hidden="true"
         className="pointer-events-none fixed inset-x-0 top-0 z-20 h-32 bg-gradient-to-b from-bg via-bg/85 to-transparent sm:h-36"
       />
-      <div className={`fixed left-0 top-6 z-30 flex items-center gap-3 font-mono text-[10px] tracking-[0.26em] text-warm-gray/70 sm:top-10 ${GRID_PADDING}`}>
-        <span className="text-ivory/80">02</span>
-        <span className="h-px w-6 bg-warm-gray/40" aria-hidden="true" />
-        <span>SELECTED WORKS</span>
-      </div>
+      <RoomLabel number="02" title="Selected Works" tone="light" />
 
       <div className="mx-auto w-full max-w-6xl">
         <WorksIndex

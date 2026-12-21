@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { gsap } from '@/lib/gsapSetup';
 import { CONTACT } from '@/lib/contact';
+import RoomLabel from '@/components/RoomLabel';
 import { useLocalTime } from '@/hooks/useLocalTime';
 
 /**
@@ -134,6 +135,16 @@ export default function Contact({ standalone = false }: { standalone?: boolean }
         GRID_PADDING,
       ].join(' ')}
     >
+      {standalone && (
+        <>
+          <div
+            aria-hidden="true"
+            className="pointer-events-none fixed inset-x-0 top-0 z-20 h-32 bg-gradient-to-b from-bg via-bg/85 to-transparent sm:h-36"
+          />
+          <RoomLabel number="04" title="Contact" tone="light" />
+        </>
+      )}
+
       <div className="relative z-10 mx-auto flex min-h-0 w-full max-w-6xl flex-1 flex-col">
         {/* ── the room ───────────────────────────────────────────────── */}
         <div className="flex min-h-0 flex-1 flex-col justify-center lg:justify-center">

@@ -2,6 +2,137 @@
 @tailwind components;
 @tailwind utilities;
 
+/* The About page's colours, as RGB channels (see tailwind.config.ts).
+   Default: the cream daylight page, exactly as it was. The night skin is
+   set on <html> (data-skin) so the chrome outside <main> follows it too. */
+:root {
+  --c-cream: 232 225 210; /* #E8E1D2 */
+  --c-ink: 26 26 24; /* #1A1A18 */
+  --c-ink-muted: 98 93 83; /* #625D53 */
+  --c-umber: 138 115 82; /* #8A7352 */
+  --c-umber-ink: 115 94 64; /* #735E40 */
+}
+html[data-skin='night'] {
+  --c-cream: 15 29 24; /* moss, #0F1D18 */
+  --c-ink: 230 235 221; /* #E6EBDD */
+  --c-ink-muted: 166 173 162; /* #A6ADA2 */
+  --c-umber: 217 138 78; /* copper, #D98A4E */
+  --c-umber-ink: 217 138 78;
+  /* the sky: two nebula tints and the planet's surface */
+  --c-n1: 40 120 90;
+  --c-n2: 217 138 78;
+  --c-planet: 23 48 38;
+}
+
+/* The night skin's space (components/about/AboutSky.tsx): fixed layers behind
+   the page, so the page itself goes see-through. Nothing shows in the day skin.
+   The nebulae are deliberately still and use plain blending: two huge animated,
+   blended layers were the entire cost on a slow machine (12 fps against 47),
+   and the twinkling stars and scroll parallax carry the motion. */
+.sky {
+  display: none;
+  position: fixed;
+  pointer-events: none;
+}
+html[data-skin='night'] .sky {
+  display: block;
+}
+html[data-skin='night'] [data-about] {
+  background-color: transparent;
+}
+html[data-skin='night'] [data-dust] {
+  display: none; /* the day page's ink dust; the sky has real stars */
+}
+.sky-base {
+  inset: 0;
+  z-index: -30;
+  background: rgb(var(--c-cream));
+}
+.sky-neb {
+  inset: -10%;
+  z-index: -20;
+}
+.sky-neb-a {
+  background: radial-gradient(40% 32% at 22% 24%, rgb(var(--c-n1) / 0.5), transparent 70%),
+    radial-gradient(34% 30% at 80% 72%, rgb(var(--c-n2) / 0.34), transparent 70%);
+}
+.sky-neb-b {
+  background: radial-gradient(30% 26% at 70% 20%, rgb(var(--c-n2) / 0.26), transparent 70%),
+    radial-gradient(38% 30% at 18% 78%, rgb(var(--c-n1) / 0.36), transparent 70%);
+}
+.sun-btn {
+  position: absolute;
+  right: 12px;
+  top: 12px;
+  z-index: 5;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 9999px;
+  background: transparent;
+  padding: 0;
+  cursor: pointer;
+}
+.sun-btn:focus-visible {
+  outline: 1px solid rgb(var(--c-umber));
+  outline-offset: 2px;
+}
+.sun-core {
+  width: 18px;
+  height: 18px;
+  border-radius: 9999px;
+  background: radial-gradient(circle, rgb(242 237 224) 0, rgb(var(--c-umber)) 72%);
+  box-shadow: 0 0 20px 6px rgb(var(--c-umber) / 0.55);
+  transition: box-shadow 0.3s ease;
+}
+.sun-btn:hover .sun-core {
+  box-shadow: 0 0 26px 9px rgb(var(--c-umber) / 0.75);
+}
+.sun-ring {
+  position: absolute;
+  inset: 4px;
+  border: 1px solid rgb(var(--c-umber) / 0.6);
+  border-radius: 9999px;
+}
+.sun-hint .sun-ring {
+  animation: sun-pulse 3s ease-in-out 6s 1;
+}
+@keyframes sun-pulse {
+  50% {
+    transform: scale(1.2);
+  }
+}
+/* the wipe between skins: the new page opens in a circle from the sun
+   (the circle itself is animated in ThemeSun.tsx) */
+html.skin-wipe::view-transition-old(root),
+html.skin-wipe::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+html.skin-wipe::view-transition-new(root) {
+  z-index: 2;
+}
+.sky-stars {
+  inset: 0;
+  z-index: -10;
+  width: 100%;
+  height: 100%;
+}
+.sky-planet {
+  z-index: -10;
+  left: 50%;
+  bottom: 0;
+  width: 150vmax;
+  height: 150vmax;
+  border-radius: 50%;
+  background: rgb(var(--c-planet));
+  transform: translate3d(-50%, 92%, 0);
+  will-change: transform;
+  box-shadow: inset 0 2px 0 rgb(var(--c-n2) / 0.8), 0 -24px 90px rgb(var(--c-n2) / 0.28);
+}
+
 html,
 body {
   padding: 0;
@@ -30,6 +161,28 @@ body {
    session (the layout's head script adds the class). */
 .preloaded .preloader {
   display: none;
+}
+
+/* While a page transition runs (PageTransition sets data-transition on
+   <html> from the click until the new page settles), the corner chrome
+   steps aside: the MENU button fades out, and its plate, if it was open,
+   fades with it, so nothing sits over the travelling label. The button's
+   transition list gains opacity so the fade is smooth both ways. */
+button[aria-controls='site-menu'] {
+  transition-property: color, background-color, border-color, opacity;
+}
+html[data-transition] button[aria-controls='site-menu'] {
+  opacity: 0;
+  pointer-events: none;
+}
+@keyframes menu-plate-out {
+  to {
+    opacity: 0;
+  }
+}
+html[data-transition] #site-menu {
+  animation: menu-plate-out 0.2s ease forwards;
+  pointer-events: none;
 }
 
 /* Keyboard focus, in the world's language: a hairline in the accent, set
