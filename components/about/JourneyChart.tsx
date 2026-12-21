@@ -268,7 +268,7 @@ export default function JourneyChart({ stops }: { stops: readonly Stop[] }) {
       {/* ── desktop: the chart ─────────────────────────────────────── */}
       <div className="relative hidden lg:block" style={{ aspectRatio: `${W} / ${H}` }}>
         <svg viewBox={`0 0 ${W} ${H}`} className="absolute inset-0 h-full w-full overflow-visible" fill="none" aria-hidden="true">
-          <g stroke="rgba(26,26,24,0.45)" strokeWidth="1" strokeLinecap="round">
+          <g className="stroke-ink/45" strokeWidth="1" strokeLinecap="round">
             {pts.slice(1).map(([x, y], i) => (
               <line data-draw key={i} x1={pts[i][0]} y1={pts[i][1]} x2={x} y2={y} />
             ))}
@@ -279,11 +279,11 @@ export default function JourneyChart({ stops }: { stops: readonly Stop[] }) {
             y1={ly}
             x2={lx + 90}
             y2={ly - 30}
-            stroke="rgba(26,26,24,0.3)"
+            className="stroke-ink/30"
             strokeWidth="1"
             strokeDasharray="2 6"
           />
-          <g fill="#1A1A18">
+          <g className="fill-ink">
             {pts.map(([x, y], i) => {
               const r0 = i === bright ? 4 : 2.4 + (i % 2) * 0.4;
               return (
@@ -300,7 +300,7 @@ export default function JourneyChart({ stops }: { stops: readonly Stop[] }) {
                     cx={x}
                     cy={y}
                     r="20"
-                    fill="rgba(138,115,82,0.14)"
+                    className="fill-umber/[0.14]"
                     pointerEvents="none"
                     style={{
                       transformBox: 'fill-box',
@@ -324,10 +324,10 @@ export default function JourneyChart({ stops }: { stops: readonly Stop[] }) {
             })}
           </g>
           <g data-orb pointerEvents="none">
-            <circle cx={bx} cy={by} r="34" fill="rgba(138,115,82,0.12)" />
-            <circle cx={bx} cy={by} r="7" fill="rgba(138,115,82,0.4)" />
+            <circle cx={bx} cy={by} r="34" className="fill-umber/[0.12]" />
+            <circle cx={bx} cy={by} r="7" className="fill-umber/40" />
           </g>
-          <g fill="rgba(26,26,24,0.2)">
+          <g className="fill-ink/20">
             <circle cx="220" cy="140" r="1.3" />
             <circle cx="520" cy="80" r="1" />
             <circle cx="760" cy="520" r="1.4" />
